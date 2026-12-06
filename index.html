@@ -84,6 +84,7 @@
   .cube > div {
     position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: 12px;
     background: color-mix(in srgb, var(--accent) 10%, transparent);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
   }
   .cube .f1 { transform: translateZ(calc(var(--s) * .31)); }
   .cube .f2 { transform: rotateY(180deg) translateZ(calc(var(--s) * .31)); }
