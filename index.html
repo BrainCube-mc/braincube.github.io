@@ -68,23 +68,41 @@
   .pills span { padding: .5rem 1rem; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-weight: 700; font-size: .9rem; box-shadow: var(--shadow); transition: transform .25s; }
   .pills span:hover { transform: translateY(-3px) rotate(-1deg); }
 
-  /* Cubo 3D orbitando alrededor de una foto de cerebro fija */
-  .orbit-stage { position: relative; width: min(380px, 80vw); aspect-ratio: 1; margin: 0 auto; perspective: 900px; }
-  .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--border); }
-  .orbit { position: absolute; inset: 0; animation: orbit 12s linear infinite; transform-style: preserve-3d; }
-  .orbit .cube { position: absolute; top: 0; left: 50%; width: 90px; height: 90px; margin-left: -45px; transform-style: preserve-3d; animation: spin 10s linear infinite; }
-  .cube div { position: absolute; inset: 0; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); border-radius: 10px; }
-  .cube .f1 { transform: translateZ(45px); } .cube .f2 { transform: rotateY(180deg) translateZ(45px); }
-  .cube .f3 { transform: rotateY(90deg) translateZ(45px); } .cube .f4 { transform: rotateY(-90deg) translateZ(45px); }
-  .cube .f5 { transform: rotateX(90deg) translateZ(45px); background: color-mix(in srgb, var(--accent-2) 30%, transparent); }
-  .cube .f6 { transform: rotateX(-90deg) translateZ(45px); }
-  @keyframes spin { from { transform: rotateX(-16deg) rotateY(0); } to { transform: rotateX(-16deg) rotateY(360deg); } }
-  @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  /* Cubo girando sobre sí mismo, con la foto de cerebro en el centro */
+  .cube-stage {
+    --s: min(380px, 80vw);
+    position: relative; width: var(--s); height: var(--s); margin: 0 auto;
+    perspective: calc(var(--s) * 3);
+  }
+  .cube {
+    position: absolute; left: 50%; top: 50%;
+    width: calc(var(--s) * .62); height: calc(var(--s) * .62);
+    margin-left: calc(var(--s) * -.31); margin-top: calc(var(--s) * -.31);
+    transform-style: preserve-3d;
+    animation: spin 12s linear infinite;
+  }
+  .cube div {
+    position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .cube .f1 { transform: translateZ(calc(var(--s) * .31)); }
+  .cube .f2 { transform: rotateY(180deg) translateZ(calc(var(--s) * .31)); }
+  .cube .f3 { transform: rotateY(90deg) translateZ(calc(var(--s) * .31)); }
+  .cube .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) * .31)); }
+  .cube .f5 { transform: rotateX(90deg) translateZ(calc(var(--s) * .31)); background: color-mix(in srgb, var(--accent-2) 30%, transparent); }
+  .cube .f6 { transform: rotateX(-90deg) translateZ(calc(var(--s) * .31)); }
+  @keyframes spin { from { transform: rotateX(-16deg) rotateY(0deg); } to { transform: rotateX(-16deg) rotateY(360deg); } }
 
-  .brain-core { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: var(--card); box-shadow: 0 0 40px var(--glow); border: 3px solid var(--accent); }
+  .brain-core {
+    position: absolute; left: 50%; top: 50%; width: 42%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); z-index: 2;
+    border-radius: 50%; overflow: hidden; background: var(--card);
+    border: 3px solid var(--accent); box-shadow: 0 0 40px var(--glow);
+  }
   .brain-core img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .brain-core .fallback { display: none; width: 100%; height: 100%; }
-  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .orbit-stage { order: -1; width: min(280px, 70vw); } }
+
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .cube-stage { order: -1; --s: min(280px, 70vw); } }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 1.9rem; box-shadow: var(--shadow); transition: transform .3s, border-color .3s; }
   .card:hover { transform: translateY(-6px); border-color: var(--accent); }
@@ -196,8 +214,11 @@
           <span>Lógica</span><span>Exploración</span><span>Trabajo en equipo</span><span>Preguntas y respuestas</span>
         </div>
       </div>
-      <div class="orbit-stage reveal d1" aria-hidden="true">
-        <div class="ring"></div>
+      <div class="cube-stage reveal d1" aria-hidden="true">
+        <div class="cube">
+          <div class="f1"></div><div class="f2"></div><div class="f3"></div>
+          <div class="f4"></div><div class="f5"></div><div class="f6"></div>
+        </div>
         <div class="brain-core">
           <img src="cerebro.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
           <svg class="fallback" viewBox="0 0 200 200">
@@ -205,12 +226,6 @@
             <path d="M100 48 L100 150" stroke="#3E9E66" stroke-width="5" fill="none" stroke-linecap="round"/>
             <path d="M58 82 Q80 96 68 118 M142 82 Q120 96 132 118" stroke="#3E9E66" stroke-width="5" fill="none" stroke-linecap="round"/>
           </svg>
-        </div>
-        <div class="orbit">
-          <div class="cube">
-            <div class="f1"></div><div class="f2"></div><div class="f3"></div>
-            <div class="f4"></div><div class="f5"></div><div class="f6"></div>
-          </div>
         </div>
       </div>
     </div>
