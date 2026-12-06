@@ -33,7 +33,6 @@
   .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
   .section-head.center .label { margin-left: auto; margin-right: auto; }
 
-  /* Logo: usa logo.png; si no existe, muestra el cubo de respaldo */
   .logo { display: inline-flex; align-items: center; text-decoration: none; color: var(--text); font-weight: 900; font-size: 1.25rem; letter-spacing: -.02em; }
   .logo img { height: 44px; width: auto; display: block; }
   .logo-fallback { display: none; align-items: center; }
@@ -69,15 +68,24 @@
   .pills span { padding: .5rem 1rem; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-weight: 700; font-size: .9rem; box-shadow: var(--shadow); transition: transform .25s; }
   .pills span:hover { transform: translateY(-3px) rotate(-1deg); }
 
-  .cube-stage { display: grid; place-items: center; height: 380px; perspective: 900px; }
-  .cube { width: 170px; height: 170px; position: relative; transform-style: preserve-3d; animation: spin 16s linear infinite; }
-  .cube div { position: absolute; inset: 0; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); border-radius: 10px; }
-  .cube .f1 { transform: translateZ(85px); } .cube .f2 { transform: rotateY(180deg) translateZ(85px); }
-  .cube .f3 { transform: rotateY(90deg) translateZ(85px); } .cube .f4 { transform: rotateY(-90deg) translateZ(85px); }
-  .cube .f5 { transform: rotateX(90deg) translateZ(85px); background: color-mix(in srgb, var(--accent-2) 30%, transparent); }
-  .cube .f6 { transform: rotateX(-90deg) translateZ(85px); }
-  @keyframes spin { from { transform: rotateX(-16deg) rotateY(0); } to { transform: rotateX(-16deg) rotateY(360deg); } }
-  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .cube-stage { height: 220px; order: -1; } .cube { width: 120px; height: 120px; } }
+  /* Cerebro fijo con un cubo que orbita alrededor */
+  .orbit-stage { position: relative; width: min(360px, 80vw); aspect-ratio: 1; margin: 0 auto; }
+  .brain { position: absolute; inset: 22%; display: grid; place-items: center; }
+  .brain svg { width: 100%; height: 100%; filter: drop-shadow(0 12px 24px var(--glow)); }
+  .ring { position: absolute; inset: 8%; border-radius: 50%; border: 2px dashed var(--border); }
+  .orbiter { position: absolute; inset: 8%; animation: orbit 9s linear infinite; }
+  .orbiter .mini {
+    position: absolute; top: -20px; left: 50%; width: 40px; height: 40px; margin-left: -20px;
+    border-radius: 10px; border: 2px solid var(--accent);
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    box-shadow: 0 0 18px var(--glow);
+    animation: orbit-counter 9s linear infinite;
+  }
+  .orbiter.slow { inset: 0; animation-duration: 14s; animation-direction: reverse; }
+  .orbiter.slow .mini { width: 28px; height: 28px; margin-left: -14px; top: -14px; opacity: .85; animation: orbit-counter 14s linear infinite; }
+  @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes orbit-counter { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .orbit-stage { order: -1; width: min(260px, 70vw); } }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 1.9rem; box-shadow: var(--shadow); transition: transform .3s, border-color .3s; }
   .card:hover { transform: translateY(-6px); border-color: var(--accent); }
@@ -86,12 +94,6 @@
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }
-
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 3rem; }
-  .stat { background: var(--dark-green); color: var(--bg); border-radius: 20px; padding: 1.5rem 1.25rem; text-align: center; box-shadow: var(--shadow); }
-  .stat strong { display: block; font-size: 1.5rem; color: var(--accent-2); font-weight: 900; }
-  .stat span { font-size: .9rem; opacity: .85; }
-  [data-theme="dark"] .stat { background: var(--card-2); color: var(--text); }
 
   .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
   .shot { margin: 0; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow); transition: transform .3s, border-color .3s; }
@@ -143,13 +145,11 @@
   .d1 { transition-delay: .1s; } .d2 { transition-delay: .2s; } .d3 { transition-delay: .3s; }
 
   @media (max-width: 900px) {
-    .split, .grid-3, .grid-4, .grid-2, .prices, .steps, .stats { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
+    .split, .grid-3, .grid-4, .grid-2, .prices, .steps { grid-template-columns: 1fr; }
     .shots { grid-template-columns: 1fr; }
     .shot.wide { grid-column: auto; }
   }
   @media (max-width: 520px) {
-    .stats { grid-template-columns: 1fr 1fr; }
     .hero-actions .btn { width: 100%; }
     .logo img { height: 38px; }
   }
@@ -186,7 +186,7 @@
   <section class="hero" id="inicio">
     <div class="wrap hero-grid">
       <div class="reveal">
-        <span class="label">✦ Minecraft · Retos · Aprendizaje</span>
+        <span class="label">Minecraft · Retos · Aprendizaje</span>
         <h1>Brain<em>Cube</em></h1>
         <p class="sub">Dungeons y minijuegos en Minecraft para aprender sin aburrirse.</p>
         <div class="hero-actions">
@@ -194,14 +194,20 @@
           <a href="#contacto" class="btn alt">Contactar al equipo</a>
         </div>
         <div class="pills" aria-hidden="true">
-          <span>🧩 Lógica</span><span>🗺️ Exploración</span><span>🤝 Trabajo en equipo</span><span>❓ Preguntas y respuestas</span>
+          <span>Lógica</span><span>Exploración</span><span>Trabajo en equipo</span><span>Preguntas y respuestas</span>
         </div>
       </div>
-      <div class="cube-stage reveal d1" aria-hidden="true">
-        <div class="cube">
-          <div class="f1"></div><div class="f2"></div><div class="f3"></div>
-          <div class="f4"></div><div class="f5"></div><div class="f6"></div>
+      <div class="orbit-stage reveal d1" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="brain">
+          <svg viewBox="0 0 200 200">
+            <path d="M100 40 C60 20 25 50 35 90 C15 110 30 150 65 150 C75 175 125 175 135 150 C170 150 185 110 165 90 C175 50 140 20 100 40 Z" fill="#81FC99" stroke="#3E9E66" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M100 48 L100 150" stroke="#3E9E66" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M58 82 Q80 96 68 118 M142 82 Q120 96 132 118" stroke="#3E9E66" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
         </div>
+        <div class="orbiter"><div class="mini"></div></div>
+        <div class="orbiter slow"><div class="mini"></div></div>
       </div>
     </div>
   </section>
@@ -216,15 +222,15 @@
       <div class="shots">
         <figure class="shot reveal">
           <img src="captura-1.png" alt="Sala con pregunta de sí o no y botones de respuesta" loading="lazy">
-          <figcaption>🟧 Una sala con una pregunta y dos botones: sí o no.</figcaption>
+          <figcaption>Una sala con una pregunta y dos botones: sí o no.</figcaption>
         </figure>
         <figure class="shot reveal d1">
           <img src="captura-2.png" alt="Pasillo de mapa con cofres y decoración" loading="lazy">
-          <figcaption>🗝️ Los pasillos llevan a las siguientes salas, con cofres y decoración.</figcaption>
+          <figcaption>Los pasillos llevan a las siguientes salas, con cofres y decoración.</figcaption>
         </figure>
         <figure class="shot wide reveal">
           <img src="captura-3.png" alt="Pregunta de cumpleaños con botones sí y no" loading="lazy">
-          <figcaption>🎂 Preguntas de cualquier tema, con respuestas en botones.</figcaption>
+          <figcaption>Preguntas de cualquier tema, con respuestas en botones.</figcaption>
         </figure>
       </div>
     </div>
@@ -238,10 +244,10 @@
         <p>Cuando hay un reto de por medio, la gente se concentra, prueba y vuelve a intentar. Eso es lo que hace que se quede lo que aprende.</p>
       </div>
       <div class="grid-4">
-        <article class="card reveal"><div class="icon">🧠</div><h3>Pensar, no memorizar</h3><p>Las salas te obligan a razonar para avanzar.</p></article>
-        <article class="card reveal d1"><div class="icon">🔁</div><h3>Intentar otra vez</h3><p>Equivocarse es parte del juego y no te saca del mapa.</p></article>
-        <article class="card reveal d2"><div class="icon">🎯</div><h3>Metas claras</h3><p>Cada nivel tiene un objetivo que se entiende de inmediato.</p></article>
-        <article class="card reveal d3"><div class="icon">👥</div><h3>Se puede jugar acompañado</h3><p>Sirve para jugar solo, en familia o en grupo.</p></article>
+        <article class="card reveal"><h3>Pensar, no memorizar</h3><p>Las salas te obligan a razonar para avanzar.</p></article>
+        <article class="card reveal d1"><h3>Intentar otra vez</h3><p>Equivocarse es parte del juego y no te saca del mapa.</p></article>
+        <article class="card reveal d2"><h3>Metas claras</h3><p>Cada nivel tiene un objetivo que se entiende de inmediato.</p></article>
+        <article class="card reveal d3"><h3>Se puede jugar acompañado</h3><p>Sirve para jugar solo, en familia o en grupo.</p></article>
       </div>
     </div>
   </section>
@@ -274,10 +280,10 @@
         </ul>
       </div>
       <div class="grid-2 reveal d1">
-        <div class="card" style="padding:1.4rem;"><div class="icon">📚</div><h3>Para clase</h3><p style="margin:0;">Refuerza el tema que se está viendo esa semana.</p></div>
-        <div class="card" style="padding:1.4rem;"><div class="icon">🏡</div><h3>Para casa</h3><p style="margin:0;">Practica con lo que tu hijo necesita reforzar.</p></div>
-        <div class="card" style="padding:1.4rem;"><div class="icon">🛠️</div><h3>A tu medida</h3><p style="margin:0;">Cambias preguntas y niveles según el objetivo.</p></div>
-        <div class="card" style="padding:1.4rem;"><div class="icon">📈</div><h3>Seguimiento</h3><p style="margin:0;">Ves qué temas ya dominas y cuáles siguen costando.</p></div>
+        <div class="card" style="padding:1.4rem;"><h3>Para clase</h3><p style="margin:0;">Refuerza el tema que se está viendo esa semana.</p></div>
+        <div class="card" style="padding:1.4rem;"><h3>Para casa</h3><p style="margin:0;">Practica con lo que tu hijo necesita reforzar.</p></div>
+        <div class="card" style="padding:1.4rem;"><h3>A tu medida</h3><p style="margin:0;">Cambias preguntas y niveles según el objetivo.</p></div>
+        <div class="card" style="padding:1.4rem;"><h3>Seguimiento</h3><p style="margin:0;">Ves qué temas ya dominas y cuáles siguen costando.</p></div>
       </div>
     </div>
   </section>
@@ -336,7 +342,6 @@
       </div>
 
       <div class="card contact-box reveal">
-        <div class="icon" style="margin:0 auto 1rem;">✉️</div>
         <a class="email" href="mailto:braincube.mc@proton.me">braincube.mc@proton.me</a>
         <br>
         <a class="btn" href="mailto:braincube.mc@proton.me?subject=Informaci%C3%B3n%20de%20BrainCube">Enviar correo</a>
