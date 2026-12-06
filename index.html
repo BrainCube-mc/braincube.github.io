@@ -7,15 +7,15 @@
 <meta name="description" content="BrainCube son mapas con retos y mazmorras dentro de Minecraft para aprender jugando.">
 <style>
   :root {
-    --bg: #F2FFDE; --card: #DAFFD1; --text: #1B241C; --muted: #3d4a3f;
-    --accent: #6BC98A; --accent-2: #81FC99; --border: rgba(27,36,28,.12);
+    --bg: #F2FFDE; --card: #E3F9CF; --card-2: #CFF7BB; --text: #1B241C; --muted: #3d4a3f;
+    --accent: #6BC98A; --accent-2: #81FC99; --deep: #3E9E66; --border: rgba(27,36,28,.14);
     --shadow: 0 10px 30px rgba(27,36,28,.08); --glow: rgba(129,252,153,.35);
     color-scheme: light;
   }
   [data-theme="dark"] {
-    --bg: #1B241C; --card: #232f25; --text: #F2FFDE; --muted: #c9d9bf;
-    --border: rgba(107,201,138,.4); --shadow: 0 10px 30px rgba(0,0,0,.35);
-    --glow: rgba(129,252,153,.2); color-scheme: dark;
+    --bg: #1B241C; --card: #222e24; --card-2: #2A3A2D; --text: #F2FFDE; --muted: #c9d9bf;
+    --accent: #6BC98A; --border: rgba(107,201,138,.35); --deep: #6BC98A;
+    --shadow: 0 10px 30px rgba(0,0,0,.35); --glow: rgba(129,252,153,.2); color-scheme: dark;
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 80px; }
@@ -27,16 +27,17 @@
   p { margin: 0 0 1em; color: var(--muted); }
   .wrap { width: min(1080px, 92%); margin: 0 auto; }
   section { padding: clamp(3.5rem, 9vw, 6rem) 0; }
-  .label { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: .75rem; display: block; }
-  .logo { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: var(--text); }
-  .logo span { color: var(--accent); }
+  section.alt { background: var(--card); }
+  .label { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--deep); margin-bottom: .75rem; display: block; }
+  .logo { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: var(--text); display: inline-flex; align-items: center; }
+  .logo span { color: var(--deep); }
 
   header.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .3s, box-shadow .3s; }
   header.nav.scrolled { background: var(--bg); box-shadow: 0 1px 0 var(--border); }
   .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1rem; }
   .nav-right { display: flex; align-items: center; gap: 1.25rem; }
   .nav-links a { color: var(--muted); text-decoration: none; font-size: .95rem; margin-left: 1.25rem; transition: color .2s; }
-  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover { color: var(--deep); }
   @media (max-width: 720px) { .nav-links { display: none; } }
 
   .theme-switch { position: relative; width: 58px; height: 32px; border-radius: 999px; border: 2px solid var(--accent); background: var(--card); cursor: pointer; padding: 0; flex-shrink: 0; }
@@ -50,14 +51,13 @@
   .btn:disabled { opacity: .6; cursor: wait; }
   .btn.alt { background: transparent; color: var(--text); border: 2px solid var(--accent); box-shadow: none; }
   .btn.alt:hover { background: var(--card); box-shadow: 0 0 18px var(--glow); }
-  .btn.small { padding: .55rem 1rem; font-size: .92rem; box-shadow: 0 3px 0 var(--accent); }
 
   .hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding-top: 90px; }
-  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero h1 em { font-style: normal; color: var(--deep); }
   .hero .sub { font-size: clamp(1.15rem, 2.6vw, 1.4rem); color: var(--text); font-weight: 500; max-width: 620px; margin-bottom: 1.75rem; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: .85rem; }
   .pills { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2.25rem; }
-  .pills span { padding: .5rem 1rem; border-radius: 999px; background: var(--card); border: 1px solid var(--accent); font-weight: 600; font-size: .92rem; transition: transform .25s, background .25s; }
+  .pills span { padding: .5rem 1rem; border-radius: 999px; background: var(--card-2); border: 1px solid var(--accent); font-weight: 600; font-size: .92rem; transition: transform .25s, background .25s; }
   .pills span:hover { transform: translateY(-3px); background: var(--accent-2); }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 1.75rem; box-shadow: var(--shadow); transition: transform .3s, border-color .3s; }
@@ -65,17 +65,25 @@
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2.25rem; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
 
-  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem; }
-  .shot { aspect-ratio: 16 / 9; border-radius: 16px; border: 2px dashed var(--accent); background: var(--card); display: grid; place-items: center; text-align: center; padding: 1rem; color: var(--muted); font-size: .9rem; transition: transform .3s, border-color .3s; }
-  .shot:hover { transform: scale(1.015); border-color: var(--accent-2); }
-  .shot.wide { grid-column: span 2; aspect-ratio: 21 / 9; }
-  .shot small { display: block; opacity: .75; font-size: .78rem; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
+  .shot { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--card-2); box-shadow: var(--shadow); transition: transform .3s, border-color .3s; }
+  .shot:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .shot.wide { grid-column: span 2; }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shot figcaption { padding: .75rem 1rem; font-size: .92rem; color: var(--muted); }
 
-  .notice { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border-left: 4px solid var(--accent-2); background: var(--card); border-radius: 12px; }
-  .notice strong { color: var(--text); }
-  .steps-mini { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
-  .steps-mini li { display: flex; gap: .75rem; align-items: flex-start; color: var(--muted); }
-  .steps-mini b { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: #1B241C; font-size: .85rem; }
+  .list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: .75rem; }
+  .list li { display: flex; gap: .75rem; align-items: flex-start; color: var(--muted); }
+  .list b { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: #1B241C; font-size: .85rem; }
+
+  .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.25rem; }
+  .price { text-align: left; }
+  .price .amount { font-size: 2.6rem; font-weight: 800; color: var(--deep); line-height: 1; margin: .5rem 0 1rem; }
+  .price .amount small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .price ul { padding-left: 1.1rem; margin: 0; color: var(--muted); }
+  .price li { margin-bottom: .35rem; }
+  .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: .25rem .65rem; border-radius: 999px; background: var(--accent-2); color: #1B241C; }
+  .note { font-size: .9rem; margin-top: 1.25rem; }
 
   .form-box { max-width: 620px; margin: 2rem auto 0; padding: clamp(1.5rem, 4vw, 2.25rem); }
   .field { margin-bottom: 1.1rem; }
@@ -94,7 +102,10 @@
   .msg.show { display: block; }
   .error { color: #d94f4f; font-size: .9rem; display: none; margin-top: .75rem; text-align: center; }
   .error.show { display: block; }
-  .small-note { font-size: .85rem; text-align: center; margin-top: 1rem; }
+
+  .contact-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.5rem; }
+  .contact-info a { color: var(--text); text-decoration: none; font-weight: 700; word-break: break-word; }
+  .contact-info a:hover { color: var(--deep); }
 
   footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; font-size: .9rem; color: var(--muted); }
 
@@ -103,10 +114,12 @@
   .d1 { transition-delay: .08s; }
   .d2 { transition-delay: .16s; }
 
-  @media (max-width: 860px) { .split, .grid-3 { grid-template-columns: 1fr; } }
-  @media (max-width: 520px) {
+  @media (max-width: 860px) {
+    .split, .grid-3, .prices, .contact-info { grid-template-columns: 1fr; }
     .shots { grid-template-columns: 1fr; }
     .shot.wide { grid-column: auto; }
+  }
+  @media (max-width: 520px) {
     .roles { grid-template-columns: 1fr; }
     .hero-actions .btn { width: 100%; }
   }
@@ -125,7 +138,8 @@
       <nav class="nav-links">
         <a href="#de-que-va">De qué va</a>
         <a href="#mapas">Mapas</a>
-        <a href="#para-quien">Para quién</a>
+        <a href="#costos">Costos</a>
+        <a href="#contacto">Contacto</a>
       </nav>
       <button class="theme-switch" id="themeToggle" type="button" aria-label="Cambiar entre modo claro y oscuro" aria-pressed="false">
         <span class="knob" id="knob">☀</span>
@@ -147,22 +161,31 @@
         </div>
       </div>
       <div class="pills reveal d1" aria-hidden="true">
-        <span>Lógica</span><span>Exploración</span><span>Trabajo en equipo</span>
+        <span>Lógica</span><span>Exploración</span><span>Trabajo en equipo</span><span>Preguntas y respuestas</span>
       </div>
     </div>
   </section>
 
-  <section id="de-que-va">
+  <section id="de-que-va" class="alt">
     <div class="wrap">
       <div class="reveal">
         <span class="label">De qué va</span>
         <h2>Mapas con retos, dentro de Minecraft</h2>
-        <p style="max-width:680px;">BrainCube son mapas y mazmorras donde cada sala tiene un reto. Puede ser ordenar algo, deducir una respuesta, construir un mecanismo o resolver una pregunta para abrir la siguiente puerta. Aprendes mientras avanzas, sin notar que estás practicando.</p>
+        <p style="max-width:680px;">BrainCube son mapas y mazmorras donde cada sala tiene un reto. Puede ser una pregunta de sí o no, ordenar algo, deducir una respuesta o resolver un acertijo para abrir la siguiente puerta. Aprendes mientras avanzas, sin sentir que estás estudiando.</p>
       </div>
       <div class="shots">
-        <div class="shot wide reveal"><div>Captura del juego: mazmorra principal<small>Espacio para imagen 21:9</small></div></div>
-        <div class="shot reveal"><div>Captura: sala con reto<small>16:9</small></div></div>
-        <div class="shot reveal d1"><div>Captura: minijuego<small>16:9</small></div></div>
+        <figure class="shot reveal">
+          <img src="captura-1.png" alt="Sala con pregunta de sí o no y botones de respuesta" loading="lazy">
+          <figcaption>Una sala con una pregunta y dos botones: sí o no.</figcaption>
+        </figure>
+        <figure class="shot reveal d1">
+          <img src="captura-2.png" alt="Pasillo de mapa con cofres y decoración" loading="lazy">
+          <figcaption>Los pasillos llevan a las siguientes salas, con cofres y decoración.</figcaption>
+        </figure>
+        <figure class="shot wide reveal">
+          <img src="captura-3.png" alt="Pregunta de cumpleaños con botones sí y no" loading="lazy">
+          <figcaption>Preguntas de cualquier tema, con respuestas en botones.</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -171,23 +194,18 @@
     <div class="wrap split">
       <div class="reveal">
         <span class="label">Mapas personalizables</span>
-        <h2>Tú eliges el tema que quieres reforzar</h2>
-        <p>Todos los mapas se pueden personalizar, tanto en una institución como en casa. Un docente, padre o encargado carga el mapa y ajusta las preguntas según lo que quiera practicar: multiplicaciones, ortografía, historia, lo que haga falta.</p>
-        <div class="notice">
-          <strong>Antes de jugar hay un paso de configuración.</strong>
-          <p style="margin:.4rem 0 0;">Alguien tiene que preparar el mapa con sus preguntas. Es un proceso sencillo y lo acompañamos, pero es necesario para que el contenido tenga sentido para quien juega.</p>
-        </div>
+        <h2>Tú eliges qué se practica</h2>
+        <p>Todos los mapas se pueden personalizar, tanto en una institución como en casa. Puedes cambiar las preguntas para reforzar el tema que quieras: matemáticas, ortografía, historia o lo que haga falta en ese momento.</p>
       </div>
-      <ol class="steps-mini reveal d1">
-        <li><b>1</b><span>Eliges o cargas el mapa base.</span></li>
-        <li><b>2</b><span>Escribes o adaptas las preguntas del tema.</span></li>
-        <li><b>3</b><span>Guardas la configuración y compartes el mapa.</span></li>
-        <li><b>4</b><span>Los estudiantes o hijos juegan y avanzan.</span></li>
-      </ol>
+      <ul class="list reveal d1">
+        <li><b>✓</b><span>Preguntas cambiables por tema y nivel.</span></li>
+        <li><b>✓</b><span>Salas con respuestas de sí o no, o de opción múltiple.</span></li>
+        <li><b>✓</b><span>El mismo mapa sirve para una clase o para jugar en casa.</span></li>
+      </ul>
     </div>
   </section>
 
-  <section id="para-quien">
+  <section id="para-quien" class="alt">
     <div class="wrap">
       <div class="reveal" style="max-width:640px;">
         <span class="label">Para quién sirve</span>
@@ -195,18 +213,49 @@
       </div>
       <div class="grid-3">
         <article class="card reveal"><h3>Estudiantes</h3><p>Juegan, se equivocan, prueban otra vez y superan los retos. Aprender se siente como pasar de nivel.</p></article>
-        <article class="card reveal d1"><h3>Padres</h3><p>Pueden adaptar las preguntas en casa para practicar lo que realmente toca esta semana, sin depender de materiales extra.</p></article>
-        <article class="card reveal d2"><h3>Instituciones</h3><p>Los docentes ajustan los mapas a los temas de cada clase y usan el juego como refuerzo, no como reemplazo.</p></article>
+        <article class="card reveal d1"><h3>Padres</h3><p>Pueden practicar en casa con lo que su hijo necesita reforzar esta semana, sin buscar materiales extra.</p></article>
+        <article class="card reveal d2"><h3>Instituciones</h3><p>Los docentes usan los mapas en clase para reforzar los temas del momento, como una actividad más de aprendizaje.</p></article>
       </div>
     </div>
   </section>
 
-  <section id="contacto">
+  <section id="costos">
+    <div class="wrap">
+      <div class="reveal" style="max-width:640px;">
+        <span class="label">Costos</span>
+        <h2>Precios claros, sin sorpresas</h2>
+        <p>Estos son los valores base de BrainCube.</p>
+      </div>
+      <div class="prices">
+        <article class="card price reveal">
+          <span class="tag">Institucional</span>
+          <h3 style="margin-top:.75rem;">Colegios y centros</h3>
+          <div class="amount">$16.00 <small>base</small></div>
+          <ul>
+            <li>Incluye la base de servidores</li>
+            <li>Pensado para usar los mapas en clase</li>
+          </ul>
+        </article>
+        <article class="card price reveal d1">
+          <span class="tag">Padres de familia</span>
+          <h3 style="margin-top:.75rem;">Uso en casa</h3>
+          <div class="amount">$10.00</div>
+          <ul>
+            <li>Disponible solo con los paquetes de mapas</li>
+            <li>Ideal para practicar en familia</li>
+          </ul>
+        </article>
+      </div>
+      <p class="note reveal">Si tienes dudas sobre el paquete que mejor te sirve, escríbenos y te ayudamos a elegir.</p>
+    </div>
+  </section>
+
+  <section id="contacto" class="alt">
     <div class="wrap">
       <div class="reveal" style="text-align:center; max-width:600px; margin:0 auto;">
         <span class="label">Probar BrainCube</span>
         <h2>Pide información o coordina una prueba</h2>
-        <p>Déjanos tu correo y te enviamos la información de BrainCube al instante.</p>
+        <p>Déjanos tus datos y te escribimos para contarte más o agendar una demo.</p>
       </div>
 
       <div class="card form-box reveal" id="formBox">
@@ -239,18 +288,34 @@
         </form>
         <div class="msg" id="msg" role="status" aria-live="polite">
           <h3>¡Listo! 🧊</h3>
-          <p>Te enviamos la información a tu correo. Revisa también la carpeta de spam.</p>
+          <p>Recibimos tus datos. Te escribimos pronto.</p>
         </div>
       </div>
-      <p class="small-note">¿Llegaste escaneando el QR? Estás en el lugar correcto.</p>
+
+      <div class="contact-info">
+        <div class="card reveal" style="text-align:center;">
+          <h3>Escríbenos</h3>
+          <a href="mailto:braincube.mc@proton.me">braincube.mc@proton.me</a>
+        </div>
+        <div class="card reveal d1" style="text-align:center;">
+          <h3>Síguenos</h3>
+          <p style="margin:0;">Próximamente más contenido y novedades.</p>
+        </div>
+        <div class="card reveal d2" style="text-align:center;">
+          <h3>¿Llegaste con el QR?</h3>
+          <p style="margin:0;">Estás en el lugar correcto. Llena el formulario y te contactamos.</p>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap">© BrainCube · Dungeons y minijuegos en Minecraft</div></footer>
+<footer>
+  <div class="wrap">© BrainCube · Dungeons y minijuegos en Minecraft · <a href="mailto:braincube.mc@proton.me" style="color:var(--deep);text-decoration:none;">braincube.mc@proton.me</a></div>
+</footer>
 
 <script>
-  // PEGA AQUÍ la URL de tu Apps Script (la que termina en /exec)
+  // Esta es la URL de tu Apps Script (la pública)
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNwOgWPnAfjt3x2n_zeoboqMEP0ePwrRAONRT8s9j45DFObf-gxFQevLqmCEzcnP6G3Q/exec';
 
   const root = document.documentElement;
@@ -301,7 +366,6 @@
     submitBtn.textContent = 'Enviando...';
 
     try {
-      // no-cors: Apps Script responde sin encabezados CORS, así que no leemos la respuesta
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
